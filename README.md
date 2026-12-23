@@ -4,6 +4,12 @@ Aplikasi Flutter untuk menyimpan dan mengelola kontak keluarga, teman, dan kampu
 
 Dibuat untuk Ujian Akhir Semester mata kuliah Pemrograman Mobile.
 
+| | |
+| --- | --- |
+| **Nama** | I Putu Rezya Arisiana Satya |
+| **NIM** | 2401010029 |
+| **Kelas** | SI Pagi 1 |
+
 ## Tampilan
 
 | Daftar kontak | Detail | Form | Mode gelap |
