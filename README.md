@@ -1,43 +1,114 @@
-# contactbook
+# Buku Kontak
 
-A new Flutter project.
+Aplikasi Flutter untuk menyimpan dan mengelola kontak keluarga, teman, dan kampus. Data tersimpan di perangkat, jadi aplikasi bisa dipakai tanpa internet dan tanpa akun.
 
-## Menjalankan di Chrome dengan penyimpanan kontak tetap
+Dibuat untuk Ujian Akhir Semester mata kuliah Pemrograman Mobile.
 
-Untuk F5, pilih konfigurasi **Buku Kontak: Chrome akun saya** di Run and Debug.
-Konfigurasi ini menjalankan web server tanpa membuka profil Chrome sementara.
-Buka alamat di bawah secara manual di jendela Chrome yang sudah login.
-Dukungan debugging mode web-server terbatas; untuk menghubungkan debugger Dart,
-gunakan Dart Debug Extension di profil Chrome tersebut.
+## Tampilan
 
-Alternatifnya, jalankan task VS Code **Flutter: Web (kontak tersimpan)** atau
-perintah berikut. Gunakan salah satu cara saja agar port 8080 tidak bentrok.
+| Daftar kontak | Detail | Form | Mode gelap |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/daftar.png" width="200" alt="Halaman daftar kontak"> | <img src="docs/screenshots/detail.png" width="200" alt="Halaman detail kontak"> | <img src="docs/screenshots/form.png" width="200" alt="Halaman form edit kontak"> | <img src="docs/screenshots/gelap.png" width="200" alt="Daftar kontak dalam mode gelap"> |
+
+Kontak pada gambar adalah data contoh.
+
+## Fitur
+
+- **Tambah, lihat, ubah, dan hapus kontak.** Setiap kontak berisi nama, nomor HP, email, dan grup.
+- **Konfirmasi sebelum menghapus.** Kontak yang dihapus dengan digeser bisa dikembalikan lewat tombol **Urungkan**.
+- **Favorit.** Kontak favorit selalu tampil di urutan teratas.
+- **Pencarian** berdasarkan nama atau nomor HP.
+- **Filter grup:** Keluarga, Teman, dan Kampus.
+- **Gerakan geser:** ke kanan untuk favorit, ke kiri untuk menghapus.
+- **Salin** nomor HP dan email dari halaman detail.
+- **Mode terang dan gelap.** Awalnya mengikuti pengaturan perangkat dan bisa diganti lewat tombol di halaman utama.
+
+### Validasi form
+
+| Isian | Aturan |
+| --- | --- |
+| Nama | Wajib diisi |
+| Nomor HP | Wajib diisi, 10–13 digit angka |
+| Email | Wajib diisi, format harus valid |
+
+## Teknologi
+
+- [Flutter](https://flutter.dev) (dibuat dengan versi 3.47.2) dan Dart 3.13
+- [`shared_preferences`](https://pub.dev/packages/shared_preferences) untuk penyimpanan lokal
+- Font Plus Jakarta Sans ([lisensi OFL](assets/fonts/OFL.txt))
+
+## Cara menjalankan
+
+Pastikan [Flutter](https://docs.flutter.dev/get-started) sudah terpasang, dengan Dart 3.13.2 atau lebih baru.
 
 ```sh
-flutter run -d web-server --web-hostname localhost --web-port 8080 -t lib/main.dart
+git clone https://github.com/Zyaasat/buku-kontak.git
+cd buku-kontak
+flutter pub get
+flutter run
 ```
 
-Buka http://localhost:8080 di Chrome biasa dengan profil yang sama setiap kali
-(bukan Incognito atau jendela debug sementara Flutter). Setelah server dihentikan,
-jalankan kembali task tersebut dan buka alamat yang sama.
+Untuk membuat file APK:
 
-Kontak disimpan oleh `shared_preferences` ke localStorage browser. Penyimpanan
-terpisah untuk setiap profil dan origin (protokol, hostname, serta port).
-Jangan berganti antara `localhost` dan `127.0.0.1`, mengganti port, atau menghapus
-data situs jika ingin mempertahankan kontak. Perintah `flutter run -d chrome`
-membuka profil debug sementara sehingga tidak cocok untuk menyimpan kontak
-antar-sesi. Opsi baru ini tidak memindahkan data dari profil debug sebelumnya.
+```sh
+flutter build apk
+```
 
-## Getting Started
+<details>
+<summary>Menjalankan di Chrome dengan kontak yang tetap tersimpan</summary>
 
-This project is a starting point for a Flutter application.
+`flutter run -d chrome` membuka profil Chrome sementara, sehingga kontak tidak tersimpan antar-sesi. Gunakan web server sebagai gantinya:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter run -d web-server --web-hostname localhost --web-port 8080
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Lalu buka http://localhost:8080 di Chrome biasa, bukan Incognito.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Di VS Code, cara yang sama tersedia lewat konfigurasi **Buku Kontak: Chrome akun saya** (F5) atau task **Flutter: Web (kontak tersimpan)**. Gunakan salah satu saja agar port 8080 tidak bentrok.
+
+Kontak disimpan di localStorage browser, terpisah untuk setiap profil dan alamat. Kontak tidak akan muncul jika Anda mengganti port, memakai `127.0.0.1` sebagai pengganti `localhost`, atau menghapus data situs.
+
+</details>
+
+## Struktur kode
+
+```text
+lib/
+├── main.dart                          Titik awal aplikasi dan pengaturan tema
+├── models/contact_model.dart          Class Contact, toJson, dan fromJson
+├── services/
+│   └── contact_storage_service.dart   Baca dan tulis kontak ke penyimpanan
+├── screens/
+│   ├── contact_list_screen.dart       Daftar, pencarian, dan filter
+│   ├── contact_detail_screen.dart     Detail kontak
+│   └── contact_form_screen.dart       Form tambah dan edit
+├── widgets/                           Kartu, avatar, dan dialog hapus
+└── theme/app_theme.dart               Warna dan gaya tampilan
+```
+
+## Penyimpanan data
+
+Seluruh kontak diubah menjadi teks JSON, lalu disimpan dengan `shared_preferences`. Contoh isinya:
+
+```json
+[
+  {
+    "id": "1",
+    "nama": "Ayu Lestari",
+    "nomorHp": "081234567801",
+    "email": "ayu@email.com",
+    "grup": "Keluarga",
+    "isFavorite": true
+  }
+]
+```
+
+## Pengujian
+
+```sh
+flutter analyze
+flutter test
+```
+
+Tes mencakup model kontak, halaman daftar, dan halaman detail, termasuk tampilan pada beberapa ukuran layar dan ukuran teks.
